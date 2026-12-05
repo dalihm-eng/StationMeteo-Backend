@@ -2,7 +2,9 @@ package com.stationmeteo.mqtt;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.stationmeteo.dto.MesureRealtimeDTO;
 import com.stationmeteo.dto.MqttMeasurementDTO;
+import com.stationmeteo.service.CapteurService;
 import com.stationmeteo.service.MesureService;
 import com.stationmeteo.service.MesureService.PersistenceResult;
 import com.stationmeteo.service.MqttService;
@@ -10,13 +12,15 @@ import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Component;
 
 import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
- * Traitement des trames JSON recues sur MQTT : parsing, validation, persistance JPA et journalisation.
+ * Traitement des trames JSON recues sur MQTT :
+ * parsing, validation, persistance JPA et diffusion temps reel via WebSocket STOMP.
  */
 @Component
 public class MqttMessageHandler {
@@ -27,16 +31,22 @@ public class MqttMessageHandler {
     private final Validator validator;
     private final MqttService mqttService;
     private final MesureService mesureService;
+    private final CapteurService capteurService;
+    private final SimpMessagingTemplate messagingTemplate;
 
     public MqttMessageHandler(
             ObjectMapper objectMapper,
             Validator validator,
             MqttService mqttService,
-            MesureService mesureService) {
+            MesureService mesureService,
+            CapteurService capteurService,
+            SimpMessagingTemplate messagingTemplate) {
         this.objectMapper = objectMapper;
         this.validator = validator;
         this.mqttService = mqttService;
         this.mesureService = mesureService;
+        this.capteurService = capteurService;
+        this.messagingTemplate = messagingTemplate;
     }
 
     public void handleRawMessage(String topic, String payload) {
@@ -80,6 +90,11 @@ public class MqttMessageHandler {
         try {
             PersistenceResult result = mesureService.enregistrerDepuisMqtt(dto, mqttDuplicate);
             if (result.persisted()) {
+                MesureRealtimeDTO realtimeDTO = MesureRealtimeDTO.from(
+                        result.mesure(),
+                        capteurService.countAll(),
+                        capteurService.countActifs()
+                );
                 mqttService.recordMessage(
                         topic,
                         dto.getSensorId(),
@@ -87,6 +102,8 @@ public class MqttMessageHandler {
                         true,
                         String.format("%.1f °C / %.1f %% - %s", dto.getTemperature(), dto.getHumidity(), result.message())
                 );
+                messagingTemplate.convertAndSend("/topic/mesures", realtimeDTO);
+                log.debug("[WebSocket] Mesure #{} diffusee sur /topic/mesures", realtimeDTO.id());
             } else {
                 mqttService.recordMessage(topic, dto.getSensorId(), payload, false, result.message());
             }

@@ -72,6 +72,12 @@
             <version>1.2.5</version>
         </dependency>
 
+        <!-- WebSocket & STOMP pour le Dashboard temps reel (Etape 5) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-websocket</artifactId>
+        </dependency>
+
         <!-- Tests JUnit 5 & Spring Boot Test -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

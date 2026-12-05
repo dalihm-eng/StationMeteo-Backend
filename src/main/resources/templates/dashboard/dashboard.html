@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(${pageTitle}, ${activePage}, ~{::section})}">
+<body>
+<section>
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+        <div>
+            <h1 class="h3 fw-bold mb-1">
+                <i class="bi bi-graph-up-arrow text-primary me-2"></i>Dashboard Temps Réel
+            </h1>
+            <p class="text-muted mb-0">
+                Supervision directe via WebSocket (STOMP) et graphiques interactifs Chart.js.
+            </p>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <span id="wsStatusBadge" class="badge bg-secondary">
+                <i class="bi bi-plug me-1"></i> WebSocket : Connexion...
+            </span>
+            <select id="sensorFilter" class="form-select form-select-sm" style="min-width: 210px;">
+                <option value="">Tous les capteurs (direct)</option>
+                <option th:each="c : ${capteurs}" th:value="${c.id}" th:text="${c.id + ' - ' + c.nom}">C01</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- 5 Cartes statistiques -->
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-5 g-3 mb-4">
+        <div class="col">
+            <div class="card card-meteo p-3 h-100">
+                <div class="text-muted small">Total capteurs</div>
+                <div class="fs-4 fw-bold mt-1" id="statTotalCapteurs" th:text="${totalCapteurs}">0</div>
+                <div class="small text-muted">Parc enregistré</div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="card card-meteo p-3 h-100">
+                <div class="text-muted small">Capteurs actifs</div>
+                <div class="fs-4 fw-bold text-success mt-1" id="statCapteursActifs" th:text="${capteursActifs}">0</div>
+                <div class="small text-muted">En supervision</div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="card card-meteo p-3 h-100">
+                <div class="text-muted small">Dernière température</div>
+                <div class="fs-4 fw-bold text-danger mt-1" id="statLatestTemp"
+                     th:text="${derniereMesure != null ? #numbers.formatDecimal(derniereMesure.temperature, 1, 1) + ' °C' : '-- °C'}">-- °C</div>
+                <div class="small text-muted" id="statLatestTempSensor"
+                     th:text="${derniereMesure != null ? derniereMesure.capteur.id : 'En attente de mesure'}">En attente</div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="card card-meteo p-3 h-100">
+                <div class="text-muted small">Dernière humidité</div>
+                <div class="fs-4 fw-bold text-primary mt-1" id="statLatestHum"
+                     th:text="${derniereMesure != null ? #numbers.formatDecimal(derniereMesure.humidite, 1, 1) + ' %' : '-- %'}">-- %</div>
+                <div class="small text-muted" id="statLatestTime"
+                     th:text="${derniereMesure != null ? #temporals.format(derniereMesure.horodatage, 'HH:mm:ss') : '-'}">-</div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="card card-meteo p-3 h-100">
+                <div class="text-muted small">Broker MQTT</div>
+                <div class="mt-2">
+                    <span th:if="${mqttConnected}" class="badge badge-status-ok fs-6">
+                        <i class="bi bi-wifi me-1"></i> Connecté
+                    </span>
+                    <span th:unless="${mqttConnected}" class="badge bg-warning-subtle text-warning-emphasis fs-6">
+                        <i class="bi bi-wifi-off me-1"></i> Déconnecté
+                    </span>
+                </div>
+                <div class="small text-muted mt-1" th:text="${mqttStatusDetail}">-</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Vignettes par capteur -->
+    <div class="row g-3 mb-4" id="sensorCardsContainer">
+        <div class="col-md-4" th:each="item : ${dernieresParCapteur}" th:attr="data-sensor-card=${item.sensorId()}">
+            <div class="card card-meteo p-3">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <span class="badge bg-dark font-monospace" th:text="${item.sensorId()}">C01</span>
+                        <span class="fw-semibold ms-1" th:text="${item.sensorName()}">Capteur</span>
+                        <div class="small text-muted" th:text="${item.emplacement()}">Serre A1</div>
+                    </div>
+                    <small class="text-muted font-monospace js-card-time" th:text="${item.horodatage()}">12:00:00</small>
+                </div>
+                <div class="d-flex gap-4 mt-3">
+                    <div>
+                        <div class="small text-muted">Température</div>
+                        <div class="fs-5 fw-bold text-danger js-card-temp"
+                             th:text="${#numbers.formatDecimal(item.temperature(), 1, 1)} + ' °C'">22.5 °C</div>
+                    </div>
+                    <div>
+                        <div class="small text-muted">Humidité</div>
+                        <div class="fs-5 fw-bold text-primary js-card-hum"
+                             th:text="${#numbers.formatDecimal(item.humidite(), 1, 1)} + ' %'">65.0 %</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Graphiques Chart.js -->
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="card card-meteo p-4">
+                <h2 class="h5 fw-bold mb-3">
+                    <i class="bi bi-thermometer-half text-danger me-2"></i>Évolution de la Température (°C)
+                </h2>
+                <div style="height: 300px;">
+                    <canvas id="temperatureChart"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card card-meteo p-4">
+                <h2 class="h5 fw-bold mb-3">
+                    <i class="bi bi-droplet-half text-primary me-2"></i>Évolution de l'Humidité (%)
+                </h2>
+                <div style="height: 300px;">
+                    <canvas id="humidityChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@stomp/stompjs@7/bundles/stomp.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <script th:src="@{/js/dashboard.js}"></script>
+</section>
+</body>
+</html>

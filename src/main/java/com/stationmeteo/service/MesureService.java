@@ -51,7 +51,7 @@ public class MesureService {
             return PersistenceResult.rejected("Doublon MQTT ignoré");
         }
 
-        Optional<Capteur> capteurOpt = capteurRepository.findById(dto.getSensorId());
+        Optional<Capteur> capteurOpt = capteurRepository.findWithEmplacementById(dto.getSensorId());
         if (capteurOpt.isEmpty()) {
             log.warn("[PERSISTANCE] Mesure rejetee : capteur inconnu '{}'", dto.getSensorId());
             return PersistenceResult.rejected("Capteur inconnu : " + dto.getSensorId());
@@ -130,6 +130,14 @@ public class MesureService {
             return mesureRepository.findTop30ByCapteurIdOrderByHorodatageDesc(capteurId);
         }
         return mesureRepository.findTop20ByOrderByHorodatageDesc();
+    }
+
+    public List<Mesure> findLatestPerCapteur(List<Capteur> capteurs) {
+        List<Mesure> latest = new ArrayList<>();
+        for (Capteur c : capteurs) {
+            mesureRepository.findTop1ByCapteurIdOrderByHorodatageDesc(c.getId()).ifPresent(latest::add);
+        }
+        return latest;
     }
 
     public record PersistenceResult(boolean persisted, String message, Mesure mesure) {
