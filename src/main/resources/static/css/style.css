@@ -1,0 +1,131 @@
+/* Theme StationMeteo-Backend : Bleu fonce meteorologique & Blanc */
+:root {
+    --meteo-navy: #0b1f3a;
+    --meteo-navy-light: #132f57;
+    --meteo-blue: #1d5fa7;
+    --meteo-sky: #38bdf8;
+    --meteo-bg: #f4f7fb;
+    --meteo-card-border: #e2e8f0;
+    --meteo-text: #1e293b;
+}
+
+body {
+    background-color: var(--meteo-bg);
+    color: var(--meteo-text);
+    font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.navbar-meteo {
+    background: linear-gradient(135deg, var(--meteo-navy) 0%, var(--meteo-navy-light) 100%);
+    box-shadow: 0 2px 12px rgba(11, 31, 58, 0.25);
+}
+
+.navbar-meteo .navbar-brand {
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    color: #ffffff;
+}
+
+.navbar-meteo .nav-link {
+    color: rgba(255, 255, 255, 0.82);
+    border-radius: 0.5rem;
+    padding: 0.45rem 0.85rem;
+    transition: all 0.2s ease;
+}
+
+.navbar-meteo .nav-link:hover,
+.navbar-meteo .nav-link.active {
+    color: #ffffff;
+    background-color: rgba(56, 189, 248, 0.18);
+}
+
+.app-wrapper {
+    flex: 1;
+}
+
+.sidebar-meteo {
+    background-color: #ffffff;
+    border-right: 1px solid var(--meteo-card-border);
+    min-height: calc(100vh - 116px);
+}
+
+.sidebar-meteo .nav-link {
+    color: var(--meteo-text);
+    border-radius: 0.65rem;
+    padding: 0.65rem 0.9rem;
+    margin-bottom: 0.25rem;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    transition: all 0.2s ease;
+}
+
+.sidebar-meteo .nav-link:hover {
+    background-color: #eff6ff;
+    color: var(--meteo-blue);
+}
+
+.sidebar-meteo .nav-link.active {
+    background: linear-gradient(135deg, var(--meteo-navy) 0%, var(--meteo-blue) 100%);
+    color: #ffffff;
+    box-shadow: 0 4px 10px rgba(29, 95, 167, 0.22);
+}
+
+.hero-meteo {
+    background: linear-gradient(135deg, var(--meteo-navy) 0%, var(--meteo-blue) 100%);
+    color: #ffffff;
+    border-radius: 1rem;
+    padding: 2rem;
+    box-shadow: 0 10px 25px rgba(11, 31, 58, 0.18);
+}
+
+.card-meteo {
+    background-color: #ffffff;
+    border: 1px solid var(--meteo-card-border);
+    border-radius: 1rem;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.card-meteo:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+}
+
+.icon-badge {
+    width: 48px;
+    height: 48px;
+    border-radius: 0.85rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+    background-color: #e0f2fe;
+    color: var(--meteo-blue);
+}
+
+.footer-meteo {
+    background-color: var(--meteo-navy);
+    color: rgba(255, 255, 255, 0.82);
+    font-size: 0.875rem;
+}
+
+.badge-status-ok {
+    background-color: #dcfce7;
+    color: #166534;
+    font-weight: 600;
+}
+
+.console-terminal {
+    background-color: #0b1220;
+    color: #e2e8f0;
+    font-family: Consolas, 'Courier New', monospace;
+    border-radius: 0.85rem;
+    padding: 1rem;
+    max-height: 480px;
+    overflow-y: auto;
+}

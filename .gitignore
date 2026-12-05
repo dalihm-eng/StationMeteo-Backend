@@ -1,0 +1,28 @@
+# Compiled class file & Maven target
+target/
+!.mvn/wrapper/maven-wrapper.jar
+
+# Local configuration with database credentials
+src/main/resources/application-local.properties
+application-local.properties
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db
+
+# IDE files
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# Cahier des charges PDF local
+projet_fil_rouge_enonce.pdf

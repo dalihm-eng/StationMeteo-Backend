@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(${pageTitle}, ${activePage}, ~{::section})}">
+<body>
+<section>
+    <!-- Banniere principale -->
+    <div class="hero-meteo mb-4">
+        <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
+            <div>
+                <span class="badge bg-light text-dark mb-2">
+                    <i class="bi bi-broadcast-pin text-primary me-1"></i>
+                    <span th:text="${stationNom} + ' v' + ${stationVersion}">StationMeteo-Backend v1.0.0</span>
+                </span>
+                <h1 class="h2 fw-bold mb-2" th:text="${messageBienvenue}">
+                    Bienvenue sur la Plateforme de Supervision Environnementale
+                </h1>
+                <p class="mb-0 opacity-75" th:text="${stationDescription}">
+                    Plateforme centralisée de supervision environnementale IoT
+                </p>
+            </div>
+            <div class="text-lg-end">
+                <div class="small text-uppercase opacity-75">Date et heure serveur</div>
+                <div class="fs-5 fw-semibold" th:text="${dateHeureCourante}">01 janvier 2026 - 12:00:00</div>
+                <a th:href="@{/}" class="btn btn-sm btn-outline-light mt-2">
+                    <i class="bi bi-arrow-clockwise me-1"></i> Actualiser
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cartes dynamiques issues des Beans Spring -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <div class="card card-meteo h-100 p-3">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="icon-badge">
+                        <i class="bi bi-check2-circle"></i>
+                    </div>
+                    <div>
+                        <div class="text-muted small">Statut Application</div>
+                        <div class="fw-bold fs-5">Opérationnelle</div>
+                        <span class="badge badge-status-ok mt-1">Spring IoC Actif</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card card-meteo h-100 p-3">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="icon-badge">
+                        <i class="bi bi-clock-history"></i>
+                    </div>
+                    <div>
+                        <div class="text-muted small">Heure locale (navigateur)</div>
+                        <div class="fw-bold fs-5" data-live-clock th:text="${#dates.format(#dates.createNow(), 'HH:mm:ss')}">--:--:--</div>
+                        <div class="small text-muted">Démarrée le <span th:text="${heureDemarrage}">-</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card card-meteo h-100 p-3">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="icon-badge">
+                        <i class="bi bi-cup-hot"></i>
+                    </div>
+                    <div>
+                        <div class="text-muted small">Environnement JVM</div>
+                        <div class="fw-bold fs-5">Java <span th:text="${javaVersion}">17</span></div>
+                        <div class="small text-muted">Spring Boot 3.5.16 &bull; Thymeleaf</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Section pedagogique sur les Beans initialises -->
+    <div class="card card-meteo p-4">
+        <h2 class="h5 fw-bold mb-3">
+            <i class="bi bi-diagram-3 text-primary me-2"></i>
+            Architecture IoC &amp; Injection de Dépendances (Étape 1)
+        </h2>
+        <p class="text-muted mb-3">
+            Cette page est générée dynamiquement par Thymeleaf à partir de Beans managés par Spring :
+        </p>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <div class="p-3 rounded-3 bg-light border">
+                    <div class="fw-semibold text-primary mb-1">
+                        <i class="bi bi-box-seam me-1"></i> Bean <code>stationProperties</code> (Injection par constructeur)
+                    </div>
+                    <div class="small text-muted">
+                        Injecté dans <code>StationOverviewService</code> puis dans <code>HomeController</code> via le constructeur.
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="p-3 rounded-3 bg-light border">
+                    <div class="fw-semibold text-primary mb-1">
+                        <i class="bi bi-gear me-1"></i> Bean <code>systemClockBean</code> (Injection par setter)
+                    </div>
+                    <div class="small text-muted">
+                        Injecté dans <code>HomeController</code> via la méthode <code>setSystemClockBean(...)</code> annotée <code>@Autowired</code>.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>
