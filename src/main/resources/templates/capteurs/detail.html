@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(${pageTitle}, ${activePage}, ~{::section})}">
+<body>
+<section>
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 fw-bold mb-1">
+                <i class="bi bi-cpu text-primary me-2"></i>Fiche Capteur <span class="font-monospace" th:text="${capteur.id}">C01</span>
+            </h1>
+            <p class="text-muted mb-0">Informations détaillées du capteur sélectionné.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a th:href="@{/capteurs/modifier/{id}(id=${capteur.id})}" class="btn btn-primary">
+                <i class="bi bi-pencil me-1"></i> Modifier
+            </a>
+            <a th:href="@{/capteurs}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-1"></i> Retour
+            </a>
+        </div>
+    </div>
+
+    <div class="card card-meteo p-4" style="max-width: 720px;">
+        <dl class="row mb-0">
+            <dt class="col-sm-4 text-muted">Identifiant</dt>
+            <dd class="col-sm-8"><span class="badge bg-dark font-monospace" th:text="${capteur.id}">C01</span></dd>
+
+            <dt class="col-sm-4 text-muted">Nom</dt>
+            <dd class="col-sm-8 fw-semibold" th:text="${capteur.nom}">Capteur Serre</dd>
+
+            <dt class="col-sm-4 text-muted">Type</dt>
+            <dd class="col-sm-8" th:text="${capteur.type}">Temp/Hum</dd>
+
+            <dt class="col-sm-4 text-muted">Emplacement</dt>
+            <dd class="col-sm-8">
+                <span class="fw-semibold" th:text="${capteur.emplacement.nom}">Serre A1</span>
+                <div class="small text-muted" th:if="${capteur.emplacement.description}" th:text="${capteur.emplacement.description}"></div>
+            </dd>
+
+            <dt class="col-sm-4 text-muted">Statut</dt>
+            <dd class="col-sm-8">
+                <span th:if="${capteur.actif}" class="badge badge-status-ok">Actif</span>
+                <span th:unless="${capteur.actif}" class="badge bg-secondary-subtle text-secondary">Inactif</span>
+            </dd>
+
+            <dt class="col-sm-4 text-muted">Topic MQTT attendu</dt>
+            <dd class="col-sm-8">
+                <code th:text="'meteo/capteur/' + ${capteur.id} + '/data'">meteo/capteur/C01/data</code>
+            </dd>
+        </dl>
+    </div>
+</section>
+</body>
+</html>

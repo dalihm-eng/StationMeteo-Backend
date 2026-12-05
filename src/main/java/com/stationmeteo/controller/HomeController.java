@@ -1,6 +1,8 @@
 package com.stationmeteo.controller;
 
 import com.stationmeteo.config.AppConfig.SystemClockBean;
+import com.stationmeteo.service.CapteurService;
+import com.stationmeteo.service.EmplacementService;
 import com.stationmeteo.service.StationOverviewService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -19,14 +21,21 @@ public class HomeController {
     private static final Logger log = LoggerFactory.getLogger(HomeController.class);
 
     private final StationOverviewService stationOverviewService;
+    private final CapteurService capteurService;
+    private final EmplacementService emplacementService;
     private SystemClockBean systemClockBean;
 
     /**
-     * Injection par constructeur du service metier.
+     * Injection par constructeur des services metiers.
      */
-    public HomeController(StationOverviewService stationOverviewService) {
+    public HomeController(
+            StationOverviewService stationOverviewService,
+            CapteurService capteurService,
+            EmplacementService emplacementService) {
         this.stationOverviewService = stationOverviewService;
-        log.info("[DI - Constructeur] StationOverviewService injecte dans HomeController.");
+        this.capteurService = capteurService;
+        this.emplacementService = emplacementService;
+        log.info("[DI - Constructeur] StationOverviewService, CapteurService et EmplacementService injectes dans HomeController.");
     }
 
     /**
@@ -50,6 +59,9 @@ public class HomeController {
         model.addAttribute("dateHeureCourante", systemClockBean.getFormattedNow());
         model.addAttribute("heureDemarrage", systemClockBean.getFormattedStartupTime());
         model.addAttribute("javaVersion", stationOverviewService.getJavaVersion());
+        model.addAttribute("totalCapteurs", capteurService.countAll());
+        model.addAttribute("capteursActifs", capteurService.countActifs());
+        model.addAttribute("totalEmplacements", emplacementService.count());
         return "home";
     }
 }

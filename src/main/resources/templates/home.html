@@ -64,12 +64,18 @@
             <div class="card card-meteo h-100 p-3">
                 <div class="d-flex align-items-center gap-3">
                     <div class="icon-badge">
-                        <i class="bi bi-cup-hot"></i>
+                        <i class="bi bi-cpu"></i>
                     </div>
                     <div>
-                        <div class="text-muted small">Environnement JVM</div>
-                        <div class="fw-bold fs-5">Java <span th:text="${javaVersion}">17</span></div>
-                        <div class="small text-muted">Spring Boot 3.5.16 &bull; Thymeleaf</div>
+                        <div class="text-muted small">Parc de Capteurs</div>
+                        <div class="fw-bold fs-5">
+                            <span th:text="${capteursActifs}">0</span> actif(s) /
+                            <span th:text="${totalCapteurs}">0</span> enregistré(s)
+                        </div>
+                        <div class="small text-muted">
+                            <span th:text="${totalEmplacements}">0</span> emplacement(s) &bull;
+                            <a th:href="@{/capteurs}" class="text-decoration-none">Gérer</a>
+                        </div>
                     </div>
                 </div>
             </div>

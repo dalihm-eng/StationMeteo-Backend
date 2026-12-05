@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(${pageTitle}, ${activePage}, ~{::section})}">
+<body>
+<section>
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 fw-bold mb-1" th:text="${modeEdition} ? 'Modifier le Capteur' : 'Ajouter un Capteur'">
+                Capteur
+            </h1>
+            <p class="text-muted mb-0">Déclaration et affectation d'un capteur dans le parc IoT.</p>
+        </div>
+        <a th:href="@{/capteurs}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i> Retour à la liste
+        </a>
+    </div>
+
+    <div th:if="${#lists.isEmpty(emplacements)}" class="alert alert-warning">
+        <i class="bi bi-info-circle-fill me-2"></i>
+        Aucun emplacement n'existe encore.
+        <a th:href="@{/emplacements/nouveau}" class="alert-link">Créez d'abord un emplacement</a> avant d'ajouter un capteur.
+    </div>
+
+    <div class="card card-meteo p-4" style="max-width: 720px;">
+        <form th:action="${modeEdition} ? @{/capteurs/modifier/{id}(id=${capteur.id})} : @{/capteurs/enregistrer}"
+              th:object="${capteur}" method="post" novalidate>
+
+            <div class="mb-3">
+                <label for="id" class="form-label fw-semibold">
+                    Identifiant métier <span class="text-danger">*</span>
+                </label>
+                <input type="text" id="id" th:field="*{id}" class="form-control font-monospace"
+                       th:readonly="${modeEdition}"
+                       th:classappend="${#fields.hasErrors('id')} ? 'is-invalid'"
+                       placeholder="Ex: C01, C02, STATION_NORD">
+                <div class="form-text" th:unless="${modeEdition}">
+                    Code métier unique utilisé dans les topics MQTT (ex: <code>meteo/capteur/C01/data</code>).
+                </div>
+                <div class="invalid-feedback" th:if="${#fields.hasErrors('id')}" th:errors="*{id}"></div>
+            </div>
+
+            <div class="mb-3">
+                <label for="nom" class="form-label fw-semibold">Nom du capteur <span class="text-danger">*</span></label>
+                <input type="text" id="nom" th:field="*{nom}" class="form-control"
+                       th:classappend="${#fields.hasErrors('nom')} ? 'is-invalid'"
+                       placeholder="Ex: Capteur Serre Principale">
+                <div class="invalid-feedback" th:if="${#fields.hasErrors('nom')}" th:errors="*{nom}"></div>
+            </div>
+
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <label for="type" class="form-label fw-semibold">Type de capteur <span class="text-danger">*</span></label>
+                    <select id="type" th:field="*{type}" class="form-select"
+                            th:classappend="${#fields.hasErrors('type')} ? 'is-invalid'">
+                        <option value="">-- Sélectionner un type --</option>
+                        <option th:each="t : ${typesCapteurs}" th:value="${t}" th:text="${t}"></option>
+                    </select>
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('type')}" th:errors="*{type}"></div>
+                </div>
+
+                <div class="col-md-6">
+                    <label for="emplacement" class="form-label fw-semibold">Emplacement <span class="text-danger">*</span></label>
+                    <select id="emplacement" th:field="*{emplacement}" class="form-select"
+                            th:classappend="${#fields.hasErrors('emplacement')} ? 'is-invalid'">
+                        <option value="">-- Sélectionner un emplacement --</option>
+                        <option th:each="emp : ${emplacements}" th:value="${emp.id}" th:text="${emp.nom}"></option>
+                    </select>
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('emplacement')}" th:errors="*{emplacement}"></div>
+                </div>
+            </div>
+
+            <div class="form-check form-switch mb-4">
+                <input class="form-check-input" type="checkbox" id="actif" th:field="*{actif}">
+                <label class="form-check-label fw-semibold" for="actif">Capteur actif</label>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-save me-1"></i> Enregistrer
+                </button>
+                <a th:href="@{/capteurs}" class="btn btn-light border">Annuler</a>
+            </div>
+        </form>
+    </div>
+</section>
+</body>
+</html>

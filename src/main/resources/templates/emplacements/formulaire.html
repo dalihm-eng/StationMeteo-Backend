@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(${pageTitle}, ${activePage}, ~{::section})}">
+<body>
+<section>
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 fw-bold mb-1" th:text="${modeEdition} ? 'Modifier un Emplacement' : 'Ajouter un Emplacement'">
+                Emplacement
+            </h1>
+            <p class="text-muted mb-0">Renseignez les informations du lieu d'installation.</p>
+        </div>
+        <a th:href="@{/emplacements}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i> Retour à la liste
+        </a>
+    </div>
+
+    <div class="card card-meteo p-4" style="max-width: 680px;">
+        <form th:action="${modeEdition} ? @{/emplacements/modifier/{id}(id=${emplacement.id})} : @{/emplacements/enregistrer}"
+              th:object="${emplacement}" method="post" novalidate>
+
+            <div class="mb-3">
+                <label for="nom" class="form-label fw-semibold">Nom de l'emplacement <span class="text-danger">*</span></label>
+                <input type="text" id="nom" th:field="*{nom}" class="form-control"
+                       th:classappend="${#fields.hasErrors('nom')} ? 'is-invalid'"
+                       placeholder="Ex: Serre A1, Toit Bâtiment B">
+                <div class="invalid-feedback" th:if="${#fields.hasErrors('nom')}" th:errors="*{nom}"></div>
+            </div>
+
+            <div class="mb-4">
+                <label for="description" class="form-label fw-semibold">Description</label>
+                <textarea id="description" th:field="*{description}" rows="3" class="form-control"
+                          th:classappend="${#fields.hasErrors('description')} ? 'is-invalid'"
+                          placeholder="Précisions sur l'emplacement ou les conditions locales"></textarea>
+                <div class="invalid-feedback" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></div>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-save me-1"></i> Enregistrer
+                </button>
+                <a th:href="@{/emplacements}" class="btn btn-light border">Annuler</a>
+            </div>
+        </form>
+    </div>
+</section>
+</body>
+</html>

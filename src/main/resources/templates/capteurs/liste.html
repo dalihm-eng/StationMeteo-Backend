@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(${pageTitle}, ${activePage}, ~{::section})}">
+<body>
+<section>
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
+        <div>
+            <h1 class="h3 fw-bold mb-1">
+                <i class="bi bi-cpu text-primary me-2"></i>Gestion du Parc de Capteurs
+            </h1>
+            <p class="text-muted mb-0">Administration, activation et affectation des capteurs connectés.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a th:href="@{/emplacements}" class="btn btn-outline-primary">
+                <i class="bi bi-geo-alt me-1"></i> Emplacements
+            </a>
+            <a th:href="@{/capteurs/nouveau}" class="btn btn-primary">
+                <i class="bi bi-plus-lg me-1"></i> Ajouter un Capteur
+            </a>
+        </div>
+    </div>
+
+    <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle-fill me-2"></i>
+        <span th:text="${successMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+    </div>
+
+    <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+        <span th:text="${errorMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+    </div>
+
+    <div class="card card-meteo overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th>Identifiant</th>
+                    <th>Nom</th>
+                    <th>Type</th>
+                    <th>Emplacement</th>
+                    <th>Statut</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(capteurs)}">
+                    <td colspan="6" class="text-center text-muted py-4">
+                        Aucun capteur enregistré. Créez d'abord un emplacement si nécessaire, puis cliquez sur
+                        <strong>Ajouter un Capteur</strong>.
+                    </td>
+                </tr>
+                <tr th:each="c : ${capteurs}">
+                    <td><span class="badge bg-dark font-monospace" th:text="${c.id}">C01</span></td>
+                    <td class="fw-semibold" th:text="${c.nom}">Capteur Serre</td>
+                    <td th:text="${c.type}">Temp/Hum</td>
+                    <td th:text="${c.emplacement != null ? c.emplacement.nom : '-'}">Serre A1</td>
+                    <td>
+                        <span th:if="${c.actif}" class="badge badge-status-ok">
+                            <i class="bi bi-check-circle me-1"></i>Actif
+                        </span>
+                        <span th:unless="${c.actif}" class="badge bg-secondary-subtle text-secondary">
+                            <i class="bi bi-pause-circle me-1"></i>Inactif
+                        </span>
+                    </td>
+                    <td class="text-end">
+                        <div class="d-inline-flex flex-wrap gap-1 justify-content-end">
+                            <a th:href="@{/capteurs/{id}(id=${c.id})}" class="btn btn-sm btn-outline-secondary" title="Consulter">
+                                <i class="bi bi-eye"></i> Consulter
+                            </a>
+                            <a th:href="@{/capteurs/modifier/{id}(id=${c.id})}" class="btn btn-sm btn-outline-primary" title="Modifier">
+                                <i class="bi bi-pencil"></i> Modifier
+                            </a>
+                            <form th:action="@{/capteurs/{id}/toggle(id=${c.id})}" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-sm"
+                                        th:classappend="${c.actif} ? 'btn-outline-warning' : 'btn-outline-success'">
+                                    <i class="bi" th:classappend="${c.actif} ? 'bi-power' : 'bi-play-fill'"></i>
+                                    <span th:text="${c.actif} ? 'Désactiver' : 'Activer'">Basculer</span>
+                                </button>
+                            </form>
+                            <form th:action="@{/capteurs/supprimer/{id}(id=${c.id})}" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-outline-danger"
+                                        th:attr="data-confirm='Confirmer la suppression définitive du capteur ' + ${c.id} + ' ?'">
+                                    <i class="bi bi-trash"></i> Supprimer
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+</body>
+</html>
