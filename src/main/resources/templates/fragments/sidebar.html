@@ -16,6 +16,10 @@
             <i class="bi bi-geo-alt"></i>
             <span>Emplacements</span>
         </a>
+        <a class="nav-link" th:classappend="${activePage == 'mqtt'} ? 'active'" th:href="@{/mqtt}">
+            <i class="bi bi-terminal"></i>
+            <span>Console MQTT</span>
+        </a>
     </nav>
 </aside>
 </body>

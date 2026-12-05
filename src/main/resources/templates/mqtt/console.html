@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(${pageTitle}, ${activePage}, ~{::section})}">
+<body>
+<section>
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+        <div>
+            <h1 class="h3 fw-bold mb-1">
+                <i class="bi bi-terminal text-primary me-2"></i>Console de Surveillance MQTT
+            </h1>
+            <p class="text-muted mb-0">
+                Visualisation en direct des messages JSON reçus depuis le broker Mosquitto.
+            </p>
+        </div>
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+            <div class="form-check form-switch me-2">
+                <input class="form-check-input" type="checkbox" id="autoRefreshSwitch" checked>
+                <label class="form-check-label small fw-semibold" for="autoRefreshSwitch">Actualisation auto (2s)</label>
+            </div>
+            <a th:href="@{/mqtt}" class="btn btn-outline-primary btn-sm">
+                <i class="bi bi-arrow-clockwise me-1"></i> Rafraîchir
+            </a>
+            <form th:action="@{/mqtt/vider}" method="post" class="d-inline">
+                <button type="submit" class="btn btn-outline-danger btn-sm">
+                    <i class="bi bi-eraser me-1"></i> Vider la console
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Bandeau d'etat MQTT -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card card-meteo p-3 h-100">
+                <div class="text-muted small">Statut de connexion</div>
+                <div class="mt-1" id="mqttStatusBadge">
+                    <span th:if="${mqttConnected}" class="badge badge-status-ok fs-6">
+                        <i class="bi bi-check-circle-fill me-1"></i> Connecté
+                    </span>
+                    <span th:unless="${mqttConnected}" class="badge bg-danger-subtle text-danger fs-6">
+                        <i class="bi bi-x-circle-fill me-1"></i> Déconnecté
+                    </span>
+                </div>
+                <div class="small text-muted mt-1" id="mqttStatusDetail" th:text="${mqttStatusDetail}">-</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card card-meteo p-3 h-100">
+                <div class="text-muted small">Broker MQTT</div>
+                <div class="fw-bold font-monospace mt-1" th:text="${brokerUrl}">tcp://localhost:1883</div>
+                <div class="small text-muted mt-1">QoS configuré : 1</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card card-meteo p-3 h-100">
+                <div class="text-muted small">Topic écouté</div>
+                <div class="fw-bold font-monospace text-primary mt-1" th:text="${subscribedTopic}">meteo/capteur/+/data</div>
+                <div class="small text-muted mt-1">Messages en tampon : <span id="msgCount" th:text="${#lists.size(messages)}">0</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Journal type terminal + tableau detaille -->
+    <div class="card card-meteo overflow-hidden">
+        <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center py-2 px-3">
+            <span class="font-monospace small">
+                <i class="bi bi-broadcast text-info me-2"></i>Flux MQTT entrant (<span th:text="${subscribedTopic}"></span>)
+            </span>
+            <span class="badge bg-info text-dark" id="liveIndicator">LIVE</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th>Réception</th>
+                    <th>Capteur</th>
+                    <th>Topic</th>
+                    <th>Contenu JSON reçu</th>
+                    <th>Validation</th>
+                </tr>
+                </thead>
+                <tbody id="mqttConsoleBody">
+                <tr th:if="${#lists.isEmpty(messages)}">
+                    <td colspan="5" class="text-center text-muted py-4">
+                        Aucun message MQTT reçu pour le moment. Lancez <code>scripts/simulateur_meteo.py</code> ou utilisez <code>mosquitto_pub</code>.
+                    </td>
+                </tr>
+                <tr th:each="m : ${messages}">
+                    <td class="text-nowrap font-monospace small" th:text="${m.receivedAt()}">05/12/2026 17:45:00</td>
+                    <td><span class="badge bg-dark font-monospace" th:text="${m.sensorId()}">C01</span></td>
+                    <td class="font-monospace small text-muted" th:text="${m.topic()}">meteo/capteur/C01/data</td>
+                    <td><code class="text-break" th:text="${m.payload()}">{}</code></td>
+                    <td>
+                        <span th:if="${m.valid()}" class="badge badge-status-ok" th:text="${m.info()}">Valide</span>
+                        <span th:unless="${m.valid()}" class="badge bg-danger-subtle text-danger" th:text="${m.info()}">Invalide</span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            const tbody = document.getElementById('mqttConsoleBody');
+            const statusBadge = document.getElementById('mqttStatusBadge');
+            const statusDetail = document.getElementById('mqttStatusDetail');
+            const msgCount = document.getElementById('msgCount');
+            const autoSwitch = document.getElementById('autoRefreshSwitch');
+
+            function escapeHtml(str) {
+                return String(str ?? '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;');
+            }
+
+            async function refreshConsole() {
+                if (!autoSwitch || !autoSwitch.checked) return;
+                try {
+                    const res = await fetch('/mqtt/messages', {cache: 'no-store'});
+                    if (!res.ok) return;
+                    const data = await res.json();
+
+                    statusBadge.innerHTML = data.connected
+                        ? '<span class="badge badge-status-ok fs-6"><i class="bi bi-check-circle-fill me-1"></i> Connecté</span>'
+                        : '<span class="badge bg-danger-subtle text-danger fs-6"><i class="bi bi-x-circle-fill me-1"></i> Déconnecté</span>';
+                    statusDetail.textContent = data.statusDetail || '';
+                    msgCount.textContent = data.messages.length;
+
+                    if (data.messages.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted py-4">' +
+                            'Aucun message MQTT reçu pour le moment. Lancez <code>scripts/simulateur_meteo.py</code> ou utilisez <code>mosquitto_pub</code>.' +
+                            '</td></tr>';
+                        return;
+                    }
+
+                    tbody.innerHTML = data.messages.map(m => `
+                        <tr>
+                            <td class="text-nowrap font-monospace small">${escapeHtml(m.receivedAt)}</td>
+                            <td><span class="badge bg-dark font-monospace">${escapeHtml(m.sensorId)}</span></td>
+                            <td class="font-monospace small text-muted">${escapeHtml(m.topic)}</td>
+                            <td><code class="text-break">${escapeHtml(m.payload)}</code></td>
+                            <td>${m.valid
+                                ? `<span class="badge badge-status-ok">${escapeHtml(m.info)}</span>`
+                                : `<span class="badge bg-danger-subtle text-danger">${escapeHtml(m.info)}</span>`}
+                            </td>
+                        </tr>
+                    `).join('');
+                } catch (e) {
+                    // Ignore transient network errors during polling
+                }
+            }
+
+            setInterval(refreshConsole, 2000);
+        })();
+    </script>
+</section>
+</body>
+</html>

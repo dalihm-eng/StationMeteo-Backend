@@ -37,9 +37,13 @@
                         <i class="bi bi-check2-circle"></i>
                     </div>
                     <div>
-                        <div class="text-muted small">Statut Application</div>
-                        <div class="fw-bold fs-5">Opérationnelle</div>
-                        <span class="badge badge-status-ok mt-1">Spring IoC Actif</span>
+                        <div class="text-muted small">Statut Broker MQTT</div>
+                        <div class="fw-bold fs-5" th:text="${mqttConnected} ? 'Connecté' : 'Hors ligne'">Connecté</div>
+                        <span th:if="${mqttConnected}" class="badge badge-status-ok mt-1">
+                            <i class="bi bi-wifi me-1"></i> <span th:text="${mqttTopic}">meteo/capteur/+/data</span>
+                        </span>
+                        <span th:unless="${mqttConnected}" class="badge bg-warning-subtle text-warning-emphasis mt-1"
+                              th:text="${mqttStatusDetail}">En attente</span>
                     </div>
                 </div>
             </div>

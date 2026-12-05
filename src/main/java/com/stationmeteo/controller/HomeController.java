@@ -3,6 +3,7 @@ package com.stationmeteo.controller;
 import com.stationmeteo.config.AppConfig.SystemClockBean;
 import com.stationmeteo.service.CapteurService;
 import com.stationmeteo.service.EmplacementService;
+import com.stationmeteo.service.MqttService;
 import com.stationmeteo.service.StationOverviewService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -23,6 +24,7 @@ public class HomeController {
     private final StationOverviewService stationOverviewService;
     private final CapteurService capteurService;
     private final EmplacementService emplacementService;
+    private final MqttService mqttService;
     private SystemClockBean systemClockBean;
 
     /**
@@ -31,11 +33,13 @@ public class HomeController {
     public HomeController(
             StationOverviewService stationOverviewService,
             CapteurService capteurService,
-            EmplacementService emplacementService) {
+            EmplacementService emplacementService,
+            MqttService mqttService) {
         this.stationOverviewService = stationOverviewService;
         this.capteurService = capteurService;
         this.emplacementService = emplacementService;
-        log.info("[DI - Constructeur] StationOverviewService, CapteurService et EmplacementService injectes dans HomeController.");
+        this.mqttService = mqttService;
+        log.info("[DI - Constructeur] Services metiers injectes dans HomeController.");
     }
 
     /**
@@ -62,6 +66,9 @@ public class HomeController {
         model.addAttribute("totalCapteurs", capteurService.countAll());
         model.addAttribute("capteursActifs", capteurService.countActifs());
         model.addAttribute("totalEmplacements", emplacementService.count());
+        model.addAttribute("mqttConnected", mqttService.isConnected());
+        model.addAttribute("mqttStatusDetail", mqttService.getStatusDetail());
+        model.addAttribute("mqttTopic", mqttService.getSubscribedTopic());
         return "home";
     }
 }
