@@ -3,6 +3,8 @@ package com.stationmeteo.mqtt;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.stationmeteo.dto.MqttMeasurementDTO;
+import com.stationmeteo.service.MesureService;
+import com.stationmeteo.service.MesureService.PersistenceResult;
 import com.stationmeteo.service.MqttService;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validator;
@@ -14,7 +16,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
- * Traitement des trames JSON recues sur MQTT : parsing, validation et journalisation.
+ * Traitement des trames JSON recues sur MQTT : parsing, validation, persistance JPA et journalisation.
  */
 @Component
 public class MqttMessageHandler {
@@ -24,14 +26,24 @@ public class MqttMessageHandler {
     private final ObjectMapper objectMapper;
     private final Validator validator;
     private final MqttService mqttService;
+    private final MesureService mesureService;
 
-    public MqttMessageHandler(ObjectMapper objectMapper, Validator validator, MqttService mqttService) {
+    public MqttMessageHandler(
+            ObjectMapper objectMapper,
+            Validator validator,
+            MqttService mqttService,
+            MesureService mesureService) {
         this.objectMapper = objectMapper;
         this.validator = validator;
         this.mqttService = mqttService;
+        this.mesureService = mesureService;
     }
 
     public void handleRawMessage(String topic, String payload) {
+        handleRawMessage(topic, payload, false);
+    }
+
+    public void handleRawMessage(String topic, String payload, boolean mqttDuplicate) {
         log.info("[MQTT REÇU] Topic: {} | Payload: {}", topic, payload);
 
         if (payload == null || payload.isBlank()) {
@@ -65,15 +77,23 @@ public class MqttMessageHandler {
             return;
         }
 
-        log.info("[MQTT VALIDE] Capteur={} | Temperature={} C | Humidite={}%",
-                dto.getSensorId(), dto.getTemperature(), dto.getHumidity());
-        mqttService.recordMessage(
-                topic,
-                dto.getSensorId(),
-                payload,
-                true,
-                String.format("Valide (%.1f °C / %.1f %%)", dto.getTemperature(), dto.getHumidity())
-        );
+        try {
+            PersistenceResult result = mesureService.enregistrerDepuisMqtt(dto, mqttDuplicate);
+            if (result.persisted()) {
+                mqttService.recordMessage(
+                        topic,
+                        dto.getSensorId(),
+                        payload,
+                        true,
+                        String.format("%.1f °C / %.1f %% - %s", dto.getTemperature(), dto.getHumidity(), result.message())
+                );
+            } else {
+                mqttService.recordMessage(topic, dto.getSensorId(), payload, false, result.message());
+            }
+        } catch (Exception ex) {
+            log.error("[PERSISTANCE ERREUR] Impossible d'enregistrer la mesure MQTT pour {}", dto.getSensorId(), ex);
+            mqttService.recordMessage(topic, dto.getSensorId(), payload, false, "Erreur base de données");
+        }
     }
 
     private boolean isFinite(Double value) {

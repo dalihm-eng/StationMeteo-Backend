@@ -20,6 +20,7 @@ public class MqttSubscriber {
     @ServiceActivator(inputChannel = "mqttInputChannel")
     public void onMessage(Message<String> message) {
         String topic = message.getHeaders().get(MqttHeaders.RECEIVED_TOPIC, String.class);
-        messageHandler.handleRawMessage(topic, message.getPayload());
+        Boolean duplicate = message.getHeaders().get(MqttHeaders.DUPLICATE, Boolean.class);
+        messageHandler.handleRawMessage(topic, message.getPayload(), Boolean.TRUE.equals(duplicate));
     }
 }

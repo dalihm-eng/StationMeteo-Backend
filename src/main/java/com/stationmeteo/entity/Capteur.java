@@ -1,16 +1,21 @@
 package com.stationmeteo.entity;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Entite representant un capteur meteorologique identifie par un code metier unique (ex: C01).
@@ -45,6 +50,9 @@ public class Capteur {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "emplacement_id", nullable = false)
     private Emplacement emplacement;
+
+    @OneToMany(mappedBy = "capteur", cascade = CascadeType.REMOVE, orphanRemoval = true)
+    private List<Mesure> mesures = new ArrayList<>();
 
     public Capteur() {
     }

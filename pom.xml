@@ -47,11 +47,18 @@
             <artifactId>spring-boot-starter-data-jpa</artifactId>
         </dependency>
 
-        <!-- Base H2 temporaire pour Etape 2-3 (remplacee par PostgreSQL a l'Etape 4) -->
+        <!-- Driver PostgreSQL pour la persistance (Etape 4) -->
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+
+        <!-- Base H2 uniquement pour les tests automatises -->
         <dependency>
             <groupId>com.h2database</groupId>
             <artifactId>h2</artifactId>
-            <scope>runtime</scope>
+            <scope>test</scope>
         </dependency>
 
         <!-- Client MQTT via Spring Integration -->

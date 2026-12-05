@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(${pageTitle}, ${activePage}, ~{::section})}">
+<body>
+<section>
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
+        <div>
+            <h1 class="h3 fw-bold mb-1">
+                <i class="bi bi-table text-primary me-2"></i>Historique des Mesures
+            </h1>
+            <p class="text-muted mb-0">
+                Consultation, filtrage et tri des télémesures enregistrées en base de données.
+            </p>
+        </div>
+        <span class="badge bg-primary-subtle text-primary fs-6">
+            <span th:text="${mesuresPage.totalElements}">0</span> mesure(s) trouvée(s)
+        </span>
+    </div>
+
+    <!-- Formulaire de filtrage -->
+    <div class="card card-meteo p-3 mb-4">
+        <form th:action="@{/mesures}" method="get" class="row g-3 align-items-end">
+            <input type="hidden" name="sort" th:value="${sort}">
+            <input type="hidden" name="dir" th:value="${dir}">
+
+            <div class="col-md-3">
+                <label for="capteurId" class="form-label small fw-semibold">Filtrer par capteur</label>
+                <select id="capteurId" name="capteurId" class="form-select">
+                    <option value="">Tous les capteurs</option>
+                    <option th:each="c : ${capteurs}"
+                            th:value="${c.id}"
+                            th:text="${c.id + ' - ' + c.nom}"
+                            th:selected="${c.id == selectedCapteurId}">C01</option>
+                </select>
+            </div>
+
+            <div class="col-md-3">
+                <label for="periode" class="form-label small fw-semibold">Période</label>
+                <select id="periode" name="periode" class="form-select" onchange="toggleCustomDates(this.value)">
+                    <option value="all" th:selected="${periode == 'all'}">Toutes les dates</option>
+                    <option value="today" th:selected="${periode == 'today'}">Aujourd'hui</option>
+                    <option value="24h" th:selected="${periode == '24h'}">Dernières 24 heures</option>
+                    <option value="7d" th:selected="${periode == '7d'}">7 derniers jours</option>
+                    <option value="custom" th:selected="${periode == 'custom'}">Période personnalisée</option>
+                </select>
+            </div>
+
+            <div class="col-md-2 custom-date-field" th:style="${periode == 'custom'} ? '' : 'display:none;'">
+                <label for="debut" class="form-label small fw-semibold">Du</label>
+                <input type="datetime-local" id="debut" name="debut" class="form-control"
+                       th:value="${debut != null ? #temporals.format(debut, 'yyyy-MM-dd''T''HH:mm') : ''}">
+            </div>
+
+            <div class="col-md-2 custom-date-field" th:style="${periode == 'custom'} ? '' : 'display:none;'">
+                <label for="fin" class="form-label small fw-semibold">Au</label>
+                <input type="datetime-local" id="fin" name="fin" class="form-control"
+                       th:value="${fin != null ? #temporals.format(fin, 'yyyy-MM-dd''T''HH:mm') : ''}">
+            </div>
+
+            <div class="col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="bi bi-funnel me-1"></i> Filtrer
+                </button>
+                <a th:href="@{/mesures}" class="btn btn-outline-secondary" title="Réinitialiser">
+                    <i class="bi bi-x-lg"></i>
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Tableau des mesures -->
+    <div class="card card-meteo overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th>
+                        <a class="text-decoration-none text-dark"
+                           th:href="@{/mesures(capteurId=${selectedCapteurId}, periode=${periode}, debut=${debut}, fin=${fin}, sort='horodatage', dir=${sort == 'horodatage' ? reverseDir : 'desc'}, size=${size})}">
+                            Date et heure
+                            <i class="bi" th:classappend="${sort == 'horodatage' ? (dir == 'asc' ? 'bi-sort-up' : 'bi-sort-down') : 'bi-arrow-down-up text-muted'}"></i>
+                        </a>
+                    </th>
+                    <th>
+                        <a class="text-decoration-none text-dark"
+                           th:href="@{/mesures(capteurId=${selectedCapteurId}, periode=${periode}, debut=${debut}, fin=${fin}, sort='capteur.id', dir=${sort == 'capteur.id' ? reverseDir : 'asc'}, size=${size})}">
+                            Identifiant du capteur
+                            <i class="bi" th:classappend="${sort == 'capteur.id' ? (dir == 'asc' ? 'bi-sort-up' : 'bi-sort-down') : 'bi-arrow-down-up text-muted'}"></i>
+                        </a>
+                    </th>
+                    <th>Nom du capteur</th>
+                    <th>
+                        <a class="text-decoration-none text-dark"
+                           th:href="@{/mesures(capteurId=${selectedCapteurId}, periode=${periode}, debut=${debut}, fin=${fin}, sort='temperature', dir=${sort == 'temperature' ? reverseDir : 'desc'}, size=${size})}">
+                            Température (°C)
+                            <i class="bi" th:classappend="${sort == 'temperature' ? (dir == 'asc' ? 'bi-sort-up' : 'bi-sort-down') : 'bi-arrow-down-up text-muted'}"></i>
+                        </a>
+                    </th>
+                    <th>
+                        <a class="text-decoration-none text-dark"
+                           th:href="@{/mesures(capteurId=${selectedCapteurId}, periode=${periode}, debut=${debut}, fin=${fin}, sort='humidite', dir=${sort == 'humidite' ? reverseDir : 'desc'}, size=${size})}">
+                            Humidité (%)
+                            <i class="bi" th:classappend="${sort == 'humidite' ? (dir == 'asc' ? 'bi-sort-up' : 'bi-sort-down') : 'bi-arrow-down-up text-muted'}"></i>
+                        </a>
+                    </th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${mesuresPage.isEmpty()}">
+                    <td colspan="5" class="text-center text-muted py-4">
+                        Aucune mesure enregistrée correspondant aux critères sélectionnés.
+                    </td>
+                </tr>
+                <tr th:each="m : ${mesuresPage.content}">
+                    <td class="font-monospace small" th:text="${#temporals.format(m.horodatage, 'dd/MM/yyyy HH:mm:ss')}">05/12/2026 17:50:00</td>
+                    <td><span class="badge bg-dark font-monospace" th:text="${m.capteur.id}">C01</span></td>
+                    <td>
+                        <span class="fw-semibold" th:text="${m.capteur.nom}">Capteur Serre</span>
+                        <span class="small text-muted d-block" th:if="${m.capteur.emplacement != null}" th:text="${m.capteur.emplacement.nom}">Serre A1</span>
+                    </td>
+                    <td>
+                        <span class="fw-semibold text-danger" th:text="${#numbers.formatDecimal(m.temperature, 1, 1)} + ' °C'">22.5 °C</span>
+                    </td>
+                    <td>
+                        <span class="fw-semibold text-primary" th:text="${#numbers.formatDecimal(m.humidite, 1, 1)} + ' %'">65.0 %</span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        <div class="card-footer bg-white d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2 py-3"
+             th:if="${mesuresPage.totalPages > 0}">
+            <div class="small text-muted">
+                Page <strong th:text="${mesuresPage.number + 1}">1</strong> sur
+                <strong th:text="${mesuresPage.totalPages}">1</strong>
+            </div>
+            <nav aria-label="Pagination des mesures">
+                <ul class="pagination pagination-sm mb-0">
+                    <li class="page-item" th:classappend="${mesuresPage.first} ? 'disabled'">
+                        <a class="page-link"
+                           th:href="@{/mesures(capteurId=${selectedCapteurId}, periode=${periode}, debut=${debut}, fin=${fin}, sort=${sort}, dir=${dir}, page=${mesuresPage.number - 1}, size=${size})}">
+                            &laquo; Précédent
+                        </a>
+                    </li>
+                    <li class="page-item" th:each="i : ${#numbers.sequence(0, mesuresPage.totalPages - 1)}"
+                        th:if="${i >= mesuresPage.number - 2 and i <= mesuresPage.number + 2}"
+                        th:classappend="${i == mesuresPage.number} ? 'active'">
+                        <a class="page-link"
+                           th:text="${i + 1}"
+                           th:href="@{/mesures(capteurId=${selectedCapteurId}, periode=${periode}, debut=${debut}, fin=${fin}, sort=${sort}, dir=${dir}, page=${i}, size=${size})}">1</a>
+                    </li>
+                    <li class="page-item" th:classappend="${mesuresPage.last} ? 'disabled'">
+                        <a class="page-link"
+                           th:href="@{/mesures(capteurId=${selectedCapteurId}, periode=${periode}, debut=${debut}, fin=${fin}, sort=${sort}, dir=${dir}, page=${mesuresPage.number + 1}, size=${size})}">
+                            Suivant &raquo;
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </div>
+
+    <script>
+        function toggleCustomDates(val) {
+            document.querySelectorAll('.custom-date-field').forEach(el => {
+                el.style.display = (val === 'custom') ? '' : 'none';
+            });
+        }
+    </script>
+</section>
+</body>
+</html>

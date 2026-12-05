@@ -1,5 +1,10 @@
 package com.stationmeteo.mqtt;
 
+import com.stationmeteo.entity.Capteur;
+import com.stationmeteo.entity.Emplacement;
+import com.stationmeteo.repository.CapteurRepository;
+import com.stationmeteo.repository.EmplacementRepository;
+import com.stationmeteo.repository.MesureRepository;
 import com.stationmeteo.service.MqttService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -18,7 +23,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * Tests de reception, validation JSON et console web MQTT (Etape 3).
+ * Tests de reception, validation JSON, persistance conditionnelle et console web MQTT.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -32,16 +37,31 @@ class MqttMessageHandlerTest {
     private MqttService mqttService;
 
     @Autowired
+    private EmplacementRepository emplacementRepository;
+
+    @Autowired
+    private CapteurRepository capteurRepository;
+
+    @Autowired
+    private MesureRepository mesureRepository;
+
+    @Autowired
     private MockMvc mockMvc;
 
     @BeforeEach
-    void resetConsole() {
+    void setup() {
         mqttService.clearMessages();
+        mesureRepository.deleteAll();
+        capteurRepository.deleteAll();
+        emplacementRepository.deleteAll();
+
+        Emplacement serre = emplacementRepository.save(new Emplacement("Serre A1", "Zone test"));
+        capteurRepository.save(new Capteur("C01", "Capteur Serre", "Temp/Hum", true, serre));
     }
 
     @Test
-    void shouldAcceptValidJsonAndRejectInvalidMessages() throws Exception {
-        // 1. Message JSON valide
+    void shouldAcceptValidJsonForKnownSensorAndRejectInvalidOrUnknown() throws Exception {
+        // 1. Message JSON valide pour capteur connu C01
         mqttMessageHandler.handleRawMessage(
                 "meteo/capteur/C01/data",
                 "{\"sensorId\":\"C01\",\"temperature\":22.5,\"humidity\":65}"
@@ -56,8 +76,16 @@ class MqttMessageHandlerTest {
                 "{\"sensorId\":\"\",\"temperature\":150.0,\"humidity\":-10}"
         );
 
-        assertThat(mqttService.getMessages()).hasSize(3);
-        assertThat(mqttService.getMessages().get(2).valid()).isTrue();
+        // 4. Capteur inconnu C99 -> non enregistre en base
+        mqttMessageHandler.handleRawMessage(
+                "meteo/capteur/C99/data",
+                "{\"sensorId\":\"C99\",\"temperature\":20.0,\"humidity\":50}"
+        );
+
+        assertThat(mesureRepository.count()).isEqualTo(1);
+        assertThat(mqttService.getMessages()).hasSize(4);
+        assertThat(mqttService.getMessages().get(3).valid()).isTrue();
+        assertThat(mqttService.getMessages().get(2).valid()).isFalse();
         assertThat(mqttService.getMessages().get(1).valid()).isFalse();
         assertThat(mqttService.getMessages().get(0).valid()).isFalse();
 
