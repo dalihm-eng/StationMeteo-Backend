@@ -11,9 +11,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
-/**
- * Service metier pour la gestion du parc de capteurs meteorologiques.
- */
 @Service
 @Transactional(readOnly = true)
 public class CapteurService {

@@ -6,9 +6,6 @@ import org.springframework.data.jpa.repository.Query;
 
 import java.util.List;
 
-/**
- * Repository Spring Data JPA pour les emplacements physiques.
- */
 public interface EmplacementRepository extends JpaRepository<Emplacement, Long> {
 
     boolean existsByNomIgnoreCase(String nom);

@@ -1,17 +1,3 @@
-#!/usr/bin/env python3
-"""
-Simulateur de capteurs meteorologiques IoT pour StationMeteo-Backend.
-ATTENTION : Ce script genere des donnees SIMULEES (aucun capteur physique n'est connecte).
-
-Installation requise :
-    pip install paho-mqtt
-
-Exemples d'utilisation :
-    python scripts/simulateur_meteo.py
-    python scripts/simulateur_meteo.py --sensors C01,C02,C03 --interval 2
-    python scripts/simulateur_meteo.py --host localhost --port 1883 --count 5
-"""
-
 import argparse
 import json
 import random
@@ -28,18 +14,15 @@ except ImportError:
 
 running = True
 
-
 def handle_signal(sig, frame):
     global running
     print("\n[SIMULATEUR] Arret demande (Ctrl+C). Fermeture propre en cours...")
     running = False
 
-
 def build_mqtt_client() -> mqtt.Client:
     if hasattr(mqtt, "CallbackAPIVersion"):
         return mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id="station-meteo-simulateur")
     return mqtt.Client(client_id="station-meteo-simulateur")
-
 
 def main():
     parser = argparse.ArgumentParser(
@@ -74,7 +57,6 @@ def main():
     signal.signal(signal.SIGINT, handle_signal)
     signal.signal(signal.SIGTERM, handle_signal)
 
-    # Etat initial simule par capteur (marche aleatoire realiste)
     state = {
         sensor_id: {
             "temperature": round(random.uniform(18.0, 25.0), 1),
@@ -101,7 +83,7 @@ def main():
             for sensor_id in sensors:
                 if not running:
                     break
-                # Variation douce realiste
+
                 temp = state[sensor_id]["temperature"] + random.uniform(-0.6, 0.6)
                 hum = state[sensor_id]["humidity"] + random.uniform(-2.0, 2.0)
                 temp = round(max(-10.0, min(45.0, temp)), 1)
@@ -124,7 +106,6 @@ def main():
             if args.count > 0 and cycle >= args.count:
                 break
 
-            # Attente fractionnee pour reagir rapidement a Ctrl+C
             slept = 0.0
             while running and slept < args.interval:
                 step = min(0.25, args.interval - slept)
@@ -134,7 +115,6 @@ def main():
         client.loop_stop()
         client.disconnect()
         print("[SIMULATEUR] Deconnecte proprement.")
-
 
 if __name__ == "__main__":
     main()

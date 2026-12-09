@@ -22,9 +22,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/**
- * Tests de reception, validation JSON, persistance conditionnelle et console web MQTT.
- */
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
@@ -61,22 +58,19 @@ class MqttMessageHandlerTest {
 
     @Test
     void shouldAcceptValidJsonForKnownSensorAndRejectInvalidOrUnknown() throws Exception {
-        // 1. Message JSON valide pour capteur connu C01
+
         mqttMessageHandler.handleRawMessage(
                 "meteo/capteur/C01/data",
                 "{\"sensorId\":\"C01\",\"temperature\":22.5,\"humidity\":65}"
         );
 
-        // 2. JSON mal forme
         mqttMessageHandler.handleRawMessage("meteo/capteur/C02/data", "{invalid-json");
 
-        // 3. Valeurs hors bornes / sensorId vide
         mqttMessageHandler.handleRawMessage(
                 "meteo/capteur/C03/data",
                 "{\"sensorId\":\"\",\"temperature\":150.0,\"humidity\":-10}"
         );
 
-        // 4. Capteur inconnu C99 -> non enregistre en base
         mqttMessageHandler.handleRawMessage(
                 "meteo/capteur/C99/data",
                 "{\"sensorId\":\"C99\",\"temperature\":20.0,\"humidity\":50}"
@@ -89,7 +83,6 @@ class MqttMessageHandlerTest {
         assertThat(mqttService.getMessages().get(1).valid()).isFalse();
         assertThat(mqttService.getMessages().get(0).valid()).isFalse();
 
-        // Verification affichage dans Console MQTT
         mockMvc.perform(get("/mqtt"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("C01")))
@@ -99,7 +92,6 @@ class MqttMessageHandlerTest {
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("\"sensorId\":\"C01\"")));
 
-        // Vidage de la console
         mockMvc.perform(post("/mqtt/vider"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/mqtt"));

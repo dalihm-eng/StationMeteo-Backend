@@ -1,10 +1,3 @@
--- Script d'initialisation de la base PostgreSQL pour StationMeteo-Backend
--- A executer en tant qu'administrateur PostgreSQL (postgres) :
---   psql -U postgres -f scripts/init_db.sql
---
--- Remplacez 'stationmeteo_pwd' par le mot de passe choisi et reportez-le dans
--- src/main/resources/application-local.properties (fichier non versionne).
-
 DO
 $$
 BEGIN

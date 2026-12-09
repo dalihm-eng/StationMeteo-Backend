@@ -10,9 +10,6 @@ import java.util.Deque;
 import java.util.List;
 import java.util.concurrent.ConcurrentLinkedDeque;
 
-/**
- * Service gerant l'etat de la connexion MQTT et le tampon de messages pour la console web.
- */
 @Service
 public class MqttService {
 
@@ -80,9 +77,6 @@ public class MqttService {
         return subscribedTopic;
     }
 
-    /**
-     * Entree immuable affichee dans la Console MQTT web.
-     */
     public record MqttConsoleEntry(
             String receivedAt,
             String topic,

@@ -17,9 +17,6 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.List;
 
-/**
- * Controleur Spring MVC pour le CRUD et la supervision des capteurs (Ecran 2).
- */
 @Controller
 @RequestMapping("/capteurs")
 public class CapteurController {

@@ -18,10 +18,6 @@ import org.springframework.stereotype.Component;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-/**
- * Traitement des trames JSON recues sur MQTT :
- * parsing, validation, persistance JPA et diffusion temps reel via WebSocket STOMP.
- */
 @Component
 public class MqttMessageHandler {
 

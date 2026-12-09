@@ -21,9 +21,6 @@ import org.springframework.messaging.MessageChannel;
 
 import java.util.UUID;
 
-/**
- * Configuration du client MQTT via Spring Integration MQTT (Etape 3).
- */
 @Configuration
 public class MqttConfig {
 

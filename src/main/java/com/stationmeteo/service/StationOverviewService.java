@@ -6,10 +6,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
-/**
- * Service de presentation generale de la station.
- * Demontre l'injection de dependances par CONSTRUCTEUR du Bean 'stationProperties'.
- */
 @Service
 public class StationOverviewService {
 
@@ -17,9 +13,6 @@ public class StationOverviewService {
 
     private final StationProperties stationProperties;
 
-    /**
-     * Injection par constructeur (recommandee pour les dependances obligatoires).
-     */
     public StationOverviewService(StationProperties stationProperties) {
         this.stationProperties = stationProperties;
         log.info("[DI - Constructeur] StationProperties injecte dans StationOverviewService.");

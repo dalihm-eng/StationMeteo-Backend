@@ -15,9 +15,6 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 
-/**
- * Controleur MVC pour la consultation et le filtrage de l'historique des mesures (Ecran 4).
- */
 @Controller
 @RequestMapping("/mesures")
 public class MesureController {

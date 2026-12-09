@@ -34,9 +34,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
-/**
- * Tests du Dashboard temps reel, de l'API Chart.js et de la diffusion WebSocket STOMP (Etape 5).
- */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
@@ -72,14 +69,13 @@ class DashboardWebSocketTest {
 
     @Test
     void shouldRenderDashboardAndBroadcastViaStompUnderTwoSeconds() throws Exception {
-        // 1. Page Dashboard
+
         mockMvc.perform(get("/dashboard"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("dashboard/dashboard"))
                 .andExpect(content().string(containsString("Dashboard Temps Réel")))
                 .andExpect(content().string(containsString("dashboard.js")));
 
-        // 2. Connexion WebSocket STOMP reelle vers le serveur embarque
         WebSocketStompClient stompClient = new WebSocketStompClient(new StandardWebSocketClient());
         stompClient.setMessageConverter(new MappingJackson2MessageConverter());
 
@@ -100,10 +96,8 @@ class DashboardWebSocketTest {
             }
         });
 
-        // Laisse un court delai pour finaliser l'abonnement STOMP avant l'envoi MQTT
         Thread.sleep(150);
 
-        // 3. Simulation d'une trame MQTT entrant -> persistance -> diffusion STOMP
         long startNs = System.nanoTime();
         mqttMessageHandler.handleRawMessage(
                 "meteo/capteur/C01/data",
@@ -122,7 +116,6 @@ class DashboardWebSocketTest {
         session.disconnect();
         stompClient.stop();
 
-        // 4. API JSON utilisee par Chart.js
         mockMvc.perform(get("/api/dashboard/historique").param("capteurId", "C01"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("24.2")));

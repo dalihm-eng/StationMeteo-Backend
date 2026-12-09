@@ -14,9 +14,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-/**
- * Controleur Spring MVC pour le CRUD des emplacements physiques.
- */
 @Controller
 @RequestMapping("/emplacements")
 public class EmplacementController {

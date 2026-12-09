@@ -26,9 +26,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
-/**
- * Tests de persistance JPA, requetes personnalisees et filtrage d'historique (Etape 4).
- */
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
@@ -51,7 +48,6 @@ class MesurePersistenceAndFilterTest {
 
     private Capteur c01;
     private Capteur c02;
-    private Capteur c03Inactif;
 
     @BeforeEach
     void setUp() {
@@ -62,7 +58,7 @@ class MesurePersistenceAndFilterTest {
         Emplacement serre = emplacementRepository.save(new Emplacement("Serre A1", "Serre nord"));
         c01 = capteurRepository.save(new Capteur("C01", "Capteur Serre", "Temp/Hum", true, serre));
         c02 = capteurRepository.save(new Capteur("C02", "Capteur Toit", "Temp/Hum", true, serre));
-        c03Inactif = capteurRepository.save(new Capteur("C03", "Capteur Hors Service", "Temp/Hum", false, serre));
+        capteurRepository.save(new Capteur("C03", "Capteur Hors Service", "Temp/Hum", false, serre));
     }
 
     @Test
@@ -86,7 +82,6 @@ class MesurePersistenceAndFilterTest {
         mesureRepository.save(new Mesure(now.minusHours(2), 23.4, 62.0, c01));
         mesureRepository.save(new Mesure(now.minusMinutes(10), 19.8, 70.0, c02));
 
-        // Requetes personnalisees repository
         assertThat(mesureRepository.findByCapteurIdOrderByHorodatageDesc("C01", PageRequest.of(0, 10)).getTotalElements())
                 .isEqualTo(2);
         assertThat(mesureRepository.findByHorodatageBetweenOrderByHorodatageDesc(
@@ -94,14 +89,12 @@ class MesurePersistenceAndFilterTest {
                 .isEqualTo(2);
         assertThat(mesureRepository.findTop20ByOrderByHorodatageDesc()).hasSize(3);
 
-        // Filtre web par capteur C01
         mockMvc.perform(get("/mesures").param("capteurId", "C01"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("mesures/historique"))
                 .andExpect(content().string(containsString("23.4 °C")))
                 .andExpect(content().string(not(containsString("19.8 °C"))));
 
-        // Filtre web par periode 24h
         mockMvc.perform(get("/mesures").param("periode", "24h"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("23.4 °C")))

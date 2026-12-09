@@ -13,9 +13,6 @@ import jakarta.persistence.Table;
 
 import java.time.LocalDateTime;
 
-/**
- * Entite representant une mesure meteorologique horodatee produite par un capteur.
- */
 @Entity
 @Table(
         name = "mesure",

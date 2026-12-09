@@ -13,9 +13,6 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
-/**
- * Repository Spring Data JPA pour les mesures meteorologiques.
- */
 public interface MesureRepository extends JpaRepository<Mesure, Long>, JpaSpecificationExecutor<Mesure> {
 
     @EntityGraph(attributePaths = {"capteur", "capteur.emplacement"})

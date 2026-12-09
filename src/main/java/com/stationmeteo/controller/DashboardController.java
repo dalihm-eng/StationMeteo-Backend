@@ -16,9 +16,6 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Controleur MVC pour le Dashboard temps reel (Ecran 5 - WebSocket STOMP + Chart.js).
- */
 @Controller
 public class DashboardController {
 

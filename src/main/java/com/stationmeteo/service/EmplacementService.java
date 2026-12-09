@@ -10,9 +10,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
-/**
- * Service metier pour la gestion des emplacements physiques.
- */
 @Service
 @Transactional(readOnly = true)
 public class EmplacementService {

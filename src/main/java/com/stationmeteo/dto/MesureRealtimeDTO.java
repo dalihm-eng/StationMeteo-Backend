@@ -4,9 +4,6 @@ import com.stationmeteo.entity.Mesure;
 
 import java.time.format.DateTimeFormatter;
 
-/**
- * DTO diffuse via WebSocket STOMP (/topic/mesures) des qu'une mesure valide est persistee.
- */
 public record MesureRealtimeDTO(
         Long id,
         String sensorId,

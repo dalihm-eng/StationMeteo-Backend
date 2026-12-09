@@ -1,4 +1,3 @@
-// Dashboard Temps Reel : Chart.js + WebSocket STOMP (/ws-meteo -> /topic/mesures)
 document.addEventListener('DOMContentLoaded', () => {
     const MAX_POINTS = 30;
     const sensorFilter = document.getElementById('sensorFilter');
@@ -160,7 +159,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     loadInitialHistory(sensorFilter.value);
 
-    // Connexion WebSocket STOMP via SockJS
     if (window.StompJs && window.SockJS) {
         const stompClient = new StompJs.Client({
             webSocketFactory: () => new SockJS('/ws-meteo'),

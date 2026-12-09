@@ -22,9 +22,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
-/**
- * Tests complets CRUD et validation Jakarta pour Emplacement et Capteur (Etape 2).
- */
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
@@ -47,7 +44,7 @@ class EmplacementCapteurCrudTest {
 
     @Test
     void crudEmplacementEtCapteurCompletAvecValidation() throws Exception {
-        // 1. Validation emplacement vide
+
         mockMvc.perform(post("/emplacements/enregistrer")
                         .param("nom", "")
                         .param("description", "Zone test"))
@@ -55,7 +52,6 @@ class EmplacementCapteurCrudTest {
                 .andExpect(view().name("emplacements/formulaire"))
                 .andExpect(model().attributeHasFieldErrors("emplacement", "nom"));
 
-        // 2. Creation emplacement valide
         mockMvc.perform(post("/emplacements/enregistrer")
                         .param("nom", "Serre A1")
                         .param("description", "Serre experimentale"))
@@ -65,7 +61,6 @@ class EmplacementCapteurCrudTest {
         Emplacement serre = emplacementRepository.findAll().get(0);
         assertThat(serre.getNom()).isEqualTo("Serre A1");
 
-        // 3. Validation capteur invalide (champs obligatoires manquants)
         mockMvc.perform(post("/capteurs/enregistrer")
                         .param("id", "")
                         .param("nom", "")
@@ -75,7 +70,6 @@ class EmplacementCapteurCrudTest {
                 .andExpect(view().name("capteurs/formulaire"))
                 .andExpect(model().attributeHasFieldErrors("capteur", "id", "nom", "type", "emplacement"));
 
-        // 4. Creation capteur C01 valide
         mockMvc.perform(post("/capteurs/enregistrer")
                         .param("id", "C01")
                         .param("nom", "Capteur Serre")
@@ -85,7 +79,6 @@ class EmplacementCapteurCrudTest {
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/capteurs"));
 
-        // 5. Unicite de l'identifiant C01
         mockMvc.perform(post("/capteurs/enregistrer")
                         .param("id", "C01")
                         .param("nom", "Doublon")
@@ -96,7 +89,6 @@ class EmplacementCapteurCrudTest {
                 .andExpect(view().name("capteurs/formulaire"))
                 .andExpect(model().attributeHasFieldErrors("capteur", "id"));
 
-        // 6. Liste et consultation du capteur C01
         mockMvc.perform(get("/capteurs"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("C01")))
@@ -107,7 +99,6 @@ class EmplacementCapteurCrudTest {
                 .andExpect(view().name("capteurs/detail"))
                 .andExpect(content().string(containsString("meteo/capteur/C01/data")));
 
-        // 7. Modification et bascule actif/inactif
         mockMvc.perform(post("/capteurs/modifier/C01")
                         .param("nom", "Capteur Serre Modifie")
                         .param("type", "Température")
@@ -124,13 +115,11 @@ class EmplacementCapteurCrudTest {
         assertThat(capteurRepository.findById("C01")).get()
                 .satisfies(c -> assertThat(c.isActif()).isFalse());
 
-        // 8. Refus de suppression d'emplacement si capteur rattache
         mockMvc.perform(post("/emplacements/supprimer/" + serre.getId()))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(flash().attributeExists("errorMessage"));
         assertThat(emplacementRepository.existsById(serre.getId())).isTrue();
 
-        // 9. Suppression capteur puis emplacement
         mockMvc.perform(post("/capteurs/supprimer/C01"))
                 .andExpect(status().is3xxRedirection());
         assertThat(capteurRepository.existsById("C01")).isFalse();

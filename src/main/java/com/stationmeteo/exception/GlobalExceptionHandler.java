@@ -8,9 +8,6 @@ import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 
-/**
- * Gestionnaire global des exceptions MVC pour afficher des erreurs claires a l'utilisateur.
- */
 @ControllerAdvice
 public class GlobalExceptionHandler {
 

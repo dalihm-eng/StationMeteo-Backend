@@ -11,18 +11,11 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 
-/**
- * Configuration explicite des Beans fondamentaux de l'application (Etape 1).
- * Demontre l'enregistrement de Beans geres par le conteneur IoC de Spring.
- */
 @Configuration
 public class AppConfig {
 
     private static final Logger log = LoggerFactory.getLogger(AppConfig.class);
 
-    /**
-     * Bean explicite #1 : informations institutionnelles de la station.
-     */
     @Bean
     public StationProperties stationProperties(
             @Value("${station.nom:StationMeteo-Backend}") String nom,
@@ -34,9 +27,6 @@ public class AppConfig {
         return properties;
     }
 
-    /**
-     * Bean explicite #2 : fournisseur d'horodatage formate pour la plateforme.
-     */
     @Bean
     public SystemClockBean systemClockBean() {
         SystemClockBean clockBean = new SystemClockBean();
@@ -44,9 +34,6 @@ public class AppConfig {
         return clockBean;
     }
 
-    /**
-     * Classe de proprietes metier geree comme Bean Spring.
-     */
     public static class StationProperties {
         private final String nom;
         private final String version;
@@ -77,9 +64,6 @@ public class AppConfig {
         }
     }
 
-    /**
-     * Bean utilitaire fournissant la date et l'heure courantes formatees en francais.
-     */
     public static class SystemClockBean {
         private static final DateTimeFormatter FRENCH_FORMATTER =
                 DateTimeFormatter.ofPattern("EEEE dd MMMM yyyy - HH:mm:ss", Locale.FRENCH);

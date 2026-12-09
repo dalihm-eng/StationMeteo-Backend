@@ -11,9 +11,6 @@ import org.springframework.test.context.ActiveProfiles;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/**
- * Tests d'integration verifiant le demarrage du contexte Spring et les Beans de l'Etape 1.
- */
 @SpringBootTest
 @ActiveProfiles("test")
 class StationMeteoApplicationTests {

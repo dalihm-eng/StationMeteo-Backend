@@ -12,9 +12,6 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Controleur MVC pour la Console de suivi des flux MQTT bruts (Ecran 3).
- */
 @Controller
 @RequestMapping("/mqtt")
 public class MqttConsoleController {

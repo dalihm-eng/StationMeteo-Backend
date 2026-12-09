@@ -1,5 +1,3 @@
-# Copiez ce fichier vers application-local.properties (ignore par Git)
-# et renseignez vos identifiants PostgreSQL locaux.
 spring.datasource.url=jdbc:postgresql://localhost:5432/stationmeteo
 spring.datasource.username=stationmeteo
 spring.datasource.password=VOTRE_MOT_DE_PASSE_ICI

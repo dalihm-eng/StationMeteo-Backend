@@ -17,9 +17,6 @@ import jakarta.validation.constraints.Size;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Entite representant un capteur meteorologique identifie par un code metier unique (ex: C01).
- */
 @Entity
 @Table(name = "capteur")
 public class Capteur {

@@ -12,10 +12,6 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
-/**
- * Controleur MVC principal gerant la page d'accueil (Ecran 1).
- * Demontre a la fois l'injection par constructeur et l'injection par setter.
- */
 @Controller
 public class HomeController {
 
@@ -27,9 +23,6 @@ public class HomeController {
     private final MqttService mqttService;
     private SystemClockBean systemClockBean;
 
-    /**
-     * Injection par constructeur des services metiers.
-     */
     public HomeController(
             StationOverviewService stationOverviewService,
             CapteurService capteurService,
@@ -42,9 +35,6 @@ public class HomeController {
         log.info("[DI - Constructeur] Services metiers injectes dans HomeController.");
     }
 
-    /**
-     * Injection par setter du Bean d'horloge systeme (exigence explicite Etape 1).
-     */
     @Autowired
     public void setSystemClockBean(SystemClockBean systemClockBean) {
         this.systemClockBean = systemClockBean;

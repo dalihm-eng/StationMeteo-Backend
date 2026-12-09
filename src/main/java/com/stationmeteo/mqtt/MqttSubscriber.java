@@ -5,9 +5,6 @@ import org.springframework.integration.mqtt.support.MqttHeaders;
 import org.springframework.messaging.Message;
 import org.springframework.stereotype.Component;
 
-/**
- * Abonne Spring Integration consommant les messages depuis le canal 'mqttInputChannel'.
- */
 @Component
 public class MqttSubscriber {
 

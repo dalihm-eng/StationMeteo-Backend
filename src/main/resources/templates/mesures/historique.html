@@ -17,7 +17,6 @@
         </span>
     </div>
 
-    <!-- Formulaire de filtrage -->
     <div class="card card-meteo p-3 mb-4">
         <form th:action="@{/mesures}" method="get" class="row g-3 align-items-end">
             <input type="hidden" name="sort" th:value="${sort}">
@@ -68,7 +67,6 @@
         </form>
     </div>
 
-    <!-- Tableau des mesures -->
     <div class="card card-meteo overflow-hidden">
         <div class="table-responsive">
             <table class="table table-hover align-middle mb-0">
@@ -129,7 +127,6 @@
             </table>
         </div>
 
-        <!-- Pagination -->
         <div class="card-footer bg-white d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2 py-3"
              th:if="${mesuresPage.totalPages > 0}">
             <div class="small text-muted">
@@ -168,7 +165,7 @@
                 el.style.display = (val === 'custom') ? '' : 'none';
             });
         }
-    </script>
+</script>
 </section>
 </body>
 </html>

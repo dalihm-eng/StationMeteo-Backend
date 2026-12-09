@@ -5,10 +5,6 @@ import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
-/**
- * DTO representant une telemesure JSON recue sur MQTT.
- * Exemple attendu : {"sensorId":"C01","temperature":22.5,"humidity":65}
- */
 public class MqttMeasurementDTO {
 
     @NotBlank(message = "Le champ 'sensorId' est obligatoire.")

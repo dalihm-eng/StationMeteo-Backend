@@ -13,9 +13,6 @@ import jakarta.validation.constraints.Size;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Entite representant un lieu physique hebergeant un ou plusieurs capteurs meteo.
- */
 @Entity
 @Table(name = "emplacement")
 public class Emplacement {

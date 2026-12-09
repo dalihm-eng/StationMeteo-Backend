@@ -23,9 +23,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
-/**
- * Service de persistance et de recherche des mesures meteorologiques.
- */
 @Service
 @Transactional(readOnly = true)
 public class MesureService {
@@ -41,9 +38,6 @@ public class MesureService {
         this.capteurRepository = capteurRepository;
     }
 
-    /**
-     * Valide l'existence et l'etat du capteur puis enregistre la mesure en base.
-     */
     @Transactional
     public PersistenceResult enregistrerDepuisMqtt(MqttMeasurementDTO dto, boolean mqttDuplicateFlag) {
         if (mqttDuplicateFlag) {
@@ -82,9 +76,6 @@ public class MesureService {
         return PersistenceResult.saved(saved);
     }
 
-    /**
-     * Recherche paginee et triee avec filtres optionnels par capteur et par periode.
-     */
     public Page<Mesure> rechercherHistorique(
             String capteurId,
             LocalDateTime debut,
